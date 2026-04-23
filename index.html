@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body>
+    <div id="output">Laster...</div>
+    <script>
+        const raceCalendar = [
+            { name: "Miami GP", sessions: [
+                { n: "Practice 1", t: "2026-05-01T18:30:00+02:00" },
+                { n: "Sprint Qualy", t: "2026-05-01T22:30:00+02:00" },
+                { n: "Sprint Race", t: "2026-05-02T18:00:00+02:00" },
+                { n: "Qualifying", t: "2026-05-02T22:00:00+02:00" },
+                { n: "Race", t: "2026-05-03T22:00:00+02:00" }
+            ]},
+            { name: "Canada GP", sessions: [
+                { n: "Practice 1", t: "2026-05-22T19:30:00+02:00" },
+                { n: "Sprint Qualy", t: "2026-05-22T23:30:00+02:00" },
+                { n: "Sprint Race", t: "2026-05-23T19:00:00+02:00" },
+                { n: "Qualifying", t: "2026-05-23T23:00:00+02:00" },
+                { n: "Race", t: "2026-05-24T22:00:00+02:00" }
+            ]},
+            { name: "Monaco GP", sessions: [
+                { n: "Practice 1", t: "2026-06-05T13:30:00+02:00" },
+                { n: "Practice 2", t: "2026-06-05T17:00:00+02:00" },
+                { n: "Practice 3", t: "2026-06-06T12:30:00+02:00" },
+                { n: "Qualifying", t: "2026-06-06T16:00:00+02:00" },
+                { n: "Race", t: "2026-06-07T15:00:00+02:00" }
+            ]}
+            // Du kan legge til resten av løpene her på samme måte
+        ];
+
+        function getF1Widget() {
+            const now = new Date().getTime();
+            let currentRace = raceCalendar.find(r => new Date(r.sessions[r.sessions.length-1].t).getTime() > now);
+            if (!currentRace) return "Sesongen er slutt! 🏁";
+
+            let nextS = currentRace.sessions.find(s => new Date(s.t).getTime() > now);
+            const target = new Date(nextS.t);
+            const diff = target.getTime() - now;
+
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const startT = target.toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit' });
+
+            // Linje 1: Nøyaktig format som du ba om
+            let nedtelling = (diff < 3600000) ? `${m} min` : `${d}d ${h}t`;
+            let widgetLine = `${nextS.n}: ${nedtelling} | ${startT}`;
+
+            // TIMEPLAN-formatet
+            let fullPlan = `\n\nTIMEPLAN ${currentRace.name.toUpperCase()}:`;
+            currentRace.sessions.forEach(s => {
+                const sT = new Date(s.t).toLocaleTimeString('no-NO', { hour: '2-digit', minute: '2-digit' });
+                fullPlan += `\n${s.n}: ${sT}`;
+            });
+
+            return widgetLine + fullPlan;
+        }
+        document.getElementById('output').innerText = getF1Widget();
+    </script>
+</body>
+</html>
